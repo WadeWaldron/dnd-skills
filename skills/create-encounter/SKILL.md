@@ -58,11 +58,11 @@ Run:
 
 ### 6. Customize Creatures (Optional)
 
-If the theme calls for creatures that aren't in the monster list (for example, pirates), use the **customize-creature** skill to reskin the checked monsters. Their CR, XP, and stats stay exactly the same.
+If the theme calls for creatures that aren't in the monster list (for example, clockwork soldiers), use the **customize-creature** skill to reskin the checked monsters. Their CR, XP, and stats stay exactly the same.
 
 ### 7. Get Stat Blocks
 
-Use **lookup-creatures** (Detail) with the exact `--names` and `--full` to get full stat blocks. Apply any reskinning from step 6.
+Use **lookup-creatures** (Detail) with the exact `--names` and `--full` to get full stat blocks. Apply any reskinning from step 6. The **Environments** line is only for searching, so leave it out of the write-up.
 
 ### 8. Add a Tension Die (Optional)
 

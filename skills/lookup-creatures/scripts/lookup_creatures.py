@@ -1,305 +1,147 @@
 #!/usr/bin/env python3
 """
-Look up creatures from monsters.json based on XP values.
+Look up creatures by XP, type, size, and environment, or by name.
 
-This script searches for creatures in D&D 5e that match specific XP criteria,
-useful for building encounters with specific XP budgets.
+Searches the SRD monsters in monsters.json and the stat blocks in the campaign's
+Monsters folder. A campaign creature replaces an SRD creature with the same name.
 """
 
-import json
 import argparse
+import json
+import re
+import sys
 from pathlib import Path
 
+from stat_block import cr_text, find_blocks, format_creature
 
-def load_creatures():
-    """Load creatures from monsters.json."""
-    json_path = Path(__file__).parent.parent / "assets" / "monsters.json"
-    with open(json_path, 'r') as f:
-        data = json.load(f)
-    return data.get("creatures", [])
+MONSTERS = Path(__file__).resolve().parent.parent / "assets" / "monsters.json"
+SAME_ENVIRONMENT = {
+    "hill": "hills", "mountain": "mountains", "ruins": "ruin", "caves": "caverns",
+    "cave": "caverns", "cavern": "caverns", "ocean": "underwater", "lake": "water",
+    "ice": "arctic", "volcano": "mountains",
+}
 
 
-def find_creatures(target_xp=None, tolerance_percent=20, max_results=10, 
-                   sizes=None, creature_types=None, subtypes=None, 
-                   groups=None, environments=None, names=None):
-    """
-    Find creatures that match filters.
-    
-    Args:
-        target_xp: Optional target XP value.
-        tolerance_percent: Acceptable deviation from target XP (default 20%)
-        max_results: Maximum number of results to return (default 10)
-        sizes: Optional list of size filters
-        creature_types: Optional list of type filters
-        subtypes: Optional list of subtype filters
-        groups: Optional list of group filters
-        environments: Optional list of environment filters
-        names: Optional list of exact names to find
-    
-    Returns:
-        List of creatures
-    """
-    creatures = load_creatures()
-    matching = []
+def load_campaign(folder):
+    """Read the stat blocks in a Monsters folder. Returns creatures and warnings."""
+    creatures, warnings = [], []
+    for path in sorted(folder.rglob("*.md")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for name, creature, problems in find_blocks(text):
+            for problem in problems:
+                warnings.append(f"{path}: {name or 'a stat block'} {problem}")
+            if creature:
+                creature["source"] = "Campaign"
+                creatures.append(creature)
+    return creatures, warnings
 
-    # Filter by exact names if provided (Phase 2)
-    if names:
-        names_lower = [n.lower().strip() for n in names]
-        matching = [c for c in creatures if c["name"].lower() in names_lower]
-        return matching
 
-    # Filter by XP range if provided
-    if target_xp:
-        tolerance = target_xp * (tolerance_percent / 100)
-        min_xp = target_xp - tolerance
-        max_xp = target_xp + tolerance
-        matching = [c for c in creatures if min_xp <= c["xp"] <= max_xp]
-    else:
-        matching = creatures
-    
-    # Apply additional filters
-    if sizes:
-        sizes_lower = [s.lower().strip() for s in sizes]
-        matching = [c for c in matching if c.get("size", "").lower() in sizes_lower]
-    
-    if creature_types:
-        types_lower = [t.lower().strip() for t in creature_types]
-        matching = [c for c in matching if c.get("type", "").lower() in types_lower]
-    
-    if subtypes:
-        subtypes_lower = [s.lower().strip() for s in subtypes]
-        matching = [c for c in matching if c.get("subtype", "").lower() in subtypes_lower]
-    
-    if groups:
-        groups_lower = [g.lower().strip() for g in groups]
-        matching = [c for c in matching if c.get("group", "").lower() in groups_lower]
-    
-    if environments:
-        environments_lower = [e.lower().strip() for e in environments]
-        matching = [c for c in matching if any(env.lower() in environments_lower 
-                                               for env in c.get("environments", []))]
-    
-    # Sort and Limit
-    if target_xp:
-        matching.sort(key=lambda c: abs(c["xp"] - target_xp))
-    else:
-        # Default sort by XP ascending if no target
-        matching.sort(key=lambda c: c["xp"])
-    
-    return matching[:max_results]
+def split(value):
+    return [part.strip().lower() for part in value.split(",") if part.strip()] if value else []
+
+
+def environment(name):
+    return SAME_ENVIRONMENT.get(name.lower(), name.lower())
+
+
+def search(creatures, args):
+    """Find the creatures that match every filter, closest to the target XP first."""
+    sizes, types, subtypes = split(args.sizes), split(args.types), split(args.subtypes)
+    groups = {g.rstrip("s") for g in split(args.groups)}
+    environments = {environment(e) for e in split(args.environments)}
+
+    def matches(c):
+        if args.target_xp is not None:
+            if abs(c["xp"] - args.target_xp) > args.target_xp * args.tolerance / 100:
+                return False
+        return (
+            (not sizes or set(c["size"].lower().split(" or ")) & set(sizes))
+            and (not types or c["type"].lower() in types)
+            and (not subtypes or set(split(c["subtype"])) & set(subtypes))
+            and (not groups or c["group"].lower().rstrip("s") in groups)
+            and (not environments or {environment(e) for e in c["environments"]} & environments)
+        )
+
+    target = args.target_xp or 0
+    found = sorted(filter(matches, creatures), key=lambda c: abs(c["xp"] - target))
+    return found[:args.max_results]
+
+
+def by_name(creatures, names):
+    """Find creatures by exact name. Returns them, and a note for each name not found."""
+    known = {c["name"].lower(): c for c in creatures}
+    found, notes = [], []
+    for name in names:
+        if name in known:
+            found.append(known[name])
+            continue
+        # Prefer whole words, so "goblin" doesn't suggest a hobgoblin.
+        close = [c["name"] for c in creatures
+                 if re.search(rf"\b{re.escape(name)}\b", c["name"].lower())]
+        close = close or [c["name"] for c in creatures if name in c["name"].lower()]
+        notes.append(f"'{name}' was not found" +
+                     (f". Similar names: {', '.join(close[:10])}" if close else ""))
+    return found, notes
 
 
 def print_summary(creatures):
     """Print a compact table of creatures."""
-    if not creatures:
-        print("No creatures found matching those criteria.")
-        return
-
-    print(f"{'Name':<25} | {'CR':<5} | {'XP':<7} | {'Type':<15} | {'Size':<10}")
-    print("-" * 75)
+    print(f"{'Name':<28} | {'CR':<4} | {'XP':<6} | {'Type':<26} | {'Size':<15} | Source")
+    print("-" * 97)
     for c in creatures:
-        ctype = c["type"]
-        if c.get("subtype"):
-            ctype += f" ({c['subtype']})"
-        print(f"{c['name']:<25} | {c['cr']:<5} | {c['xp']:<7} | {ctype[:15]:<15} | {c['size']:<10}")
+        kind = c["type"] + (f" ({c['subtype']})" if c["subtype"] else "")
+        print(f"{c['name']:<28} | {cr_text(c['cr']):<4} | {c['xp']:<6} | {kind:<26} | "
+              f"{c['size']:<15} | {c['source']}")
 
 
-def format_creature(creature):
-    """Format a creature as a D&D 5e markdown statblock."""
-    output = "---\n\n"
-    
-    # Header: Name, Size, Type, Alignment
-    output += f"# {creature['name']}\n\n"
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.strip().split("\n")[0])
+    parser.add_argument("--target-xp", type=int, help="target XP value")
+    parser.add_argument("--tolerance", type=int, default=20,
+                        help="how far from the target XP to look, in percent (default: 20)")
+    parser.add_argument("--max-results", type=int, default=10,
+                        help="most results to list (default: 10)")
+    parser.add_argument("--sizes", help="comma-separated sizes")
+    parser.add_argument("--types", help="comma-separated creature types")
+    parser.add_argument("--subtypes", help="comma-separated subtypes, such as Goblinoid")
+    parser.add_argument("--groups", help="comma-separated groups, such as Black Dragons")
+    parser.add_argument("--environments", help="comma-separated environments")
+    parser.add_argument("--names", help="comma-separated exact names to find")
+    parser.add_argument("--full", action="store_true",
+                        help="print full stat blocks instead of a summary")
+    parser.add_argument("--campaign", help="the campaign folder, which holds the Monsters "
+                                           "folder (default: the working directory)")
+    args = parser.parse_args()
 
-    # Summary (only if exists)
-    if creature.get("summary"):
-        output += f"***{creature['summary']}***\n\n"
-    
-    creature_type = creature["type"]
-    if creature.get("subtype"):
-        creature_type += f" ({creature['subtype']})"
-    
-    alignment = creature["alignment"].title()
-    output += f"*{creature['size']} {creature_type}, {alignment}*\n\n"
-    
-    # AC, HP, Speed
-    ac_line = f"**Armor Class** {creature['armor_class']}"
-    if creature.get("armor_desc"):
-        ac_line += f" ({creature['armor_desc']})"
-    output += f"{ac_line}\n\n"
+    data = json.loads(MONSTERS.read_text(encoding="utf-8"))
+    folder = Path(args.campaign or ".") / "Monsters"
+    campaign, warnings = [], []
+    if folder.is_dir():
+        campaign, warnings = load_campaign(folder)
+    elif args.campaign:
+        sys.exit(f"ERROR: {folder} does not exist.")
 
-    hp_line = f"**Hit Points** {creature['hit_points']}"
-    if creature.get("hit_dice"):
-        hp_line += f" ({creature['hit_dice']})"
-    output += f"{hp_line}\n\n"
-    
-    # Speed
-    speed_dict = creature["speed"]
-    speed_parts = []
-    if speed_dict.get("walk"):
-        speed_parts.append(f"{speed_dict['walk']} ft.")
-    if speed_dict.get("climb"):
-        speed_parts.append(f"climb {speed_dict['climb']} ft.")
-    if speed_dict.get("fly"):
-        speed_parts.append(f"fly {speed_dict['fly']} ft.")
-    if speed_dict.get("swim"):
-        speed_parts.append(f"swim {speed_dict['swim']} ft.")
-    
-    if speed_parts:
-        output += f"**Speed** {', '.join(speed_parts)}\n\n"
+    combined = {c["name"].lower(): dict(c, source="SRD") for c in data["creatures"]}
+    combined.update({c["name"].lower(): c for c in campaign})
+    creatures = list(combined.values())
 
-    output += "---\n\n"
-    
-    # Ability Scores Table with Modifiers
-    stats = creature["stats"]
-    output += "| STR | DEX | CON | INT | WIS | CHA |\n"
-    output += "|:---:|:---:|:---:|:---:|:---:|:---:|\n"
-    
-    def get_mod(score):
-        mod = (score - 10) // 2
-        return f"{score} ({mod:+d})"
+    notes = []
+    if args.names:
+        results, notes = by_name(creatures, split(args.names))
+    else:
+        results = search(creatures, args)
 
-    str_f = get_mod(stats["strength"])
-    dex_f = get_mod(stats["dexterity"])
-    con_f = get_mod(stats["constitution"])
-    int_f = get_mod(stats["intelligence"])
-    wis_f = get_mod(stats["wisdom"])
-    cha_f = get_mod(stats["charisma"])
-    
-    output += f"| {str_f} | {dex_f} | {con_f} | {int_f} | {wis_f} | {cha_f} |\n\n"
-    
-    output += "---\n\n"
-
-    # Saving Throws
-    saves = creature.get("saves", {})
-    save_parts = []
-    ability_abbr = {"strength": "STR", "dexterity": "DEX", "constitution": "CON", 
-                   "intelligence": "INT", "wisdom": "WIS", "charisma": "CHA"}
-    
-    for ability in ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]:
-        save_value = saves.get(ability)
-        if save_value is not None:
-            save_parts.append(f"{ability_abbr[ability]} {save_value:+d}")
-    
-    if save_parts:
-        output += f"**Saving Throws** {', '.join(save_parts)}\n\n"
-    
-    # Skills & Passive Perception
-    skills = creature.get("skills", {})
-    skill_parts = []
-    passive_perc = skills.pop("passive_perception", None)
-    
-    if skills:
-        for skill, modifier in sorted(skills.items()):
-            skill_name = skill.replace("_", " ").title()
-            skill_parts.append(f"{skill_name} {modifier:+d}")
-        output += f"**Skills** {', '.join(skill_parts)}\n\n"
-    
-    # Defenses & Senses
-    defenses = creature.get("defenses", {})
-    dmg = defenses.get("damage", {})
-    if dmg.get("vulnerabilities"):
-        output += f"**Damage Vulnerabilities** {dmg['vulnerabilities']}\n\n"
-    if dmg.get("resistances"):
-        output += f"**Damage Resistances** {dmg['resistances']}\n\n"
-    if dmg.get("immunities"):
-        output += f"**Damage Immunities** {dmg['immunities']}\n\n"
-    if defenses.get("condition_immunities"):
-        output += f"**Condition Immunities** {defenses['condition_immunities']}\n\n"
-
-    traits = creature.get("traits", {})
-    senses = traits.get("senses", "")
-    if passive_perc:
-        passive_str = f"passive Perception {passive_perc}"
-        if senses:
-            senses += f", {passive_str}"
-        else:
-            senses = passive_str
-    
-    if senses:
-        output += f"**Senses** {senses}\n\n"
-    
-    languages = traits.get("languages")
-    if languages:
-        output += f"**Languages** {languages}\n\n"
-
-    # Challenge and XP
-    output += f"**Challenge** {creature['cr']} ({creature['xp']} XP)\n\n"
-
-    output += "---\n\n"
-
-    # Traits (Special Abilities)
-    special_abilities = traits.get("special_abilities")
-    if special_abilities:
-        for trait in special_abilities:
-            output += f"***{trait['name']}.*** {trait['desc']}\n\n"
-
-    # Actions
-    actions = creature.get("actions", {})
-    
-    if actions.get("standard"):
-        output += "### Actions\n\n"
-        for action in actions["standard"]:
-            output += f"***{action['name']}.*** {action['desc']}\n\n"
-
-    if actions.get("bonus"):
-        output += "### Bonus Actions\n\n"
-        for action in actions["bonus"]:
-            output += f"***{action['name']}.*** {action['desc']}\n\n"
-
-    if actions.get("reaction"):
-        output += "### Reactions\n\n"
-        for action in actions["reaction"]:
-            output += f"***{action['name']}.*** {action['desc']}\n\n"
-
-    if actions.get("legendary"):
-        leg = actions["legendary"]
-        if isinstance(leg, dict) and leg.get("actions"):
-            output += f"### Legendary Actions\n\n"
-            count = leg.get("count", 3)
-            output += f"The {creature['name']} can take {count} legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The {creature['name']} regains spent legendary actions at the start of its turn.\n\n"
-            for action in leg["actions"]:
-                output += f"***{action['name']}.*** {action['desc']}\n\n"
-
-    return output
-
-    return output
+    if results and args.full:
+        print("\n\n".join(c.get("text") or format_creature(c) for c in results))
+    elif results:
+        print_summary(results)
+    elif not notes:
+        print("No creatures found matching those criteria.")
+    for note in notes:
+        print(f"NOTE: {note}")
+    for warning in warnings:
+        print(f"WARNING: {warning}", file=sys.stderr)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Lookup creatures by XP and filters.")
-    parser.add_argument("--target-xp", type=int, help="Target XP value")
-    parser.add_argument("--tolerance", type=int, default=20, help="Tolerance percentage (default 20)")
-    parser.add_argument("--max-results", type=int, default=10, help="Max results (default 10)")
-    parser.add_argument("--sizes", help="Comma-separated sizes")
-    parser.add_argument("--types", help="Comma-separated creature types")
-    parser.add_argument("--subtypes", help="Comma-separated subtypes")
-    parser.add_argument("--groups", help="Comma-separated groups")
-    parser.add_argument("--environments", help="Comma-separated environments")
-    parser.add_argument("--names", help="Comma-separated exact names to find")
-    parser.add_argument("--full", action="store_true", help="Print full statblocks instead of summary")
-
-    args = parser.parse_args()
-
-    # Helper to split comma strings
-    def split_arg(val):
-        return [x.strip() for x in val.split(",")] if val else None
-
-    results = find_creatures(
-        target_xp=args.target_xp,
-        tolerance_percent=args.tolerance,
-        max_results=args.max_results,
-        sizes=split_arg(args.sizes),
-        creature_types=split_arg(args.types),
-        subtypes=split_arg(args.subtypes),
-        groups=split_arg(args.groups),
-        environments=split_arg(args.environments),
-        names=split_arg(args.names)
-    )
-
-    if args.full:
-        for c in results:
-            print(format_creature(c))
-            print("\n")
-    else:
-        print_summary(results)
+    main()

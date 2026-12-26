@@ -19,7 +19,7 @@ ORDER = ["The Enemy", "Encounter Balance", "Statistics", "Tactics", "The Objecti
          "Complications", "Scaling", "Aftermath"]
 TEMPLATE_NOTES = ["(omit if the objective is to defeat the enemy)", "(optional)",
                   "Repeat as needed for each distinct creature", "only if applicable"]
-STAT_FIELDS = ["Armor Class", "Hit Points", "Speed"]
+STAT_FIELDS = ["AC", "Initiative", "HP", "Speed"]
 
 HEADING = re.compile(r"^(#+)\s+(.*?)\s*#*\s*$")
 PLACEHOLDER = re.compile(r"\[[^\]]*\](?!\()")
@@ -29,7 +29,9 @@ BALANCE_PARTY = re.compile(
     r"^- Party budgets \((\d+) characters, levels? ([\d, ]+)\): Low (\d+), Moderate (\d+), High (\d+)$"
 )
 BALANCE_TOTAL = re.compile(r"^- \*\*Total: (\d+) XP \((Low|Moderate|High|Beyond High) difficulty\)\*\*$")
-CHALLENGE = re.compile(r"\*\*Challenge\*\*\s+([\d/.]+)\s+\((\d[\d,]*) XP\)")
+CHALLENGE = re.compile(
+    r"\*\*CR\*\*\s+([\d/.]+)\s+\(XP (\d[\d,]*)(?:, or [\d,]+ in lair)?; PB \+\d+\)"
+)
 
 
 def cr_value(text):
@@ -202,11 +204,12 @@ def validate(section):
                 error(None, f"Stat block '{name}' is missing the ability score table")
             challenge = CHALLENGE.search(text)
             if not challenge:
-                error(None, f"Stat block '{name}' is missing '**Challenge** CR (XP XP)'")
+                error(None, f"Stat block '{name}' is missing a line like "
+                            "'**CR** 1/4 (XP 50; PB +2)'")
             elif name in balance:
                 cr, xp = challenge.group(1), int(challenge.group(2).replace(",", ""))
                 if (cr_value(cr), xp) != (cr_value(balance[name][2]), balance[name][3]):
-                    error(None, f"Stat block '{name}' Challenge {cr} ({xp} XP) does not match "
+                    error(None, f"Stat block '{name}' CR {cr} ({xp} XP) does not match "
                                 f"Encounter Balance CR {balance[name][2]} ({balance[name][3]} XP)")
 
     if "Scaling" in by_title:

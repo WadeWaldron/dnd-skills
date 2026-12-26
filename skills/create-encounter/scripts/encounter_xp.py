@@ -86,7 +86,7 @@ def main():
     party.add_argument("--levels", type=str, help='Comma-separated level of each character, e.g. "5,5,6,4"')
     parser.add_argument("--party-size", type=int, help="Number of characters (use with --party-level)")
     parser.add_argument("--monsters", type=str,
-                        help='JSON list: [{"name": "Orc", "cr": "1/2", "xp": 100, "count": 3}]')
+                        help='JSON list: [{"name": "Worg", "cr": "1/2", "xp": 100, "count": 3}]')
     parser.add_argument("--target", choices=DIFFICULTIES, help="Target difficulty (requires --monsters)")
     args = parser.parse_args()
 

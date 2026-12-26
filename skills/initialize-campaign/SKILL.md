@@ -30,7 +30,7 @@ All folder and file changes are made by the script. Do not create folders, write
 
 - NPCs - Non-player characters
 - Players - Player character information
-- Monsters - Monster stat blocks and encounters
+- Monsters - Monster stat blocks
 - Magic-Items - Magic items and treasure
 - Encounters - Combat and roleplay encounters
 - Campaign - Campaign overview and notes
