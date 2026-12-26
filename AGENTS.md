@@ -28,7 +28,7 @@ Use detailed knowledge of the D&D 5e rules, including the 2024 rules, when writi
 
 ### Game Content Sources
 
-- Rules text, tables, and data copied from a published source must come from SRD 5.1 or SRD 5.2. Material from the Player's Handbook, Dungeon Master's Guide, Monster Manual, or other books is written as original guidance instead of copied.
+- Rules text, tables, and data copied from a published source must come from SRD 5.2 (the 2024 rules) or a revision of it, such as SRD 5.2.1. Material from the Player's Handbook, Dungeon Master's Guide, Monster Manual, or other books is written as original guidance instead of copied.
 - A file with SRD material carries the matching SRD attribution line, and the file is listed in `NOTICE.md`.
 - Do not use Wizards of the Coast trademarks or logos in a way that suggests the plugin is official.
 

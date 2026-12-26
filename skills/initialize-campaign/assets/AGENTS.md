@@ -10,7 +10,7 @@ A D&D campaign is broken into folders following this structure:
 
 - NPCs - Non-player characters
 - Players - Player character information
-- Monsters - Monster stat blocks and encounters
+- Monsters - Monster stat blocks
 - Magic-Items - Magic items and treasure
 - Encounters - Combat and roleplay encounters
 - Campaign - Campaign overview and notes

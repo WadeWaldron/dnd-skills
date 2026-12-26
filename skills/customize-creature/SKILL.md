@@ -12,7 +12,7 @@ This skill is for "re-skinning" or "re-flavoring" monsters. It preserves the exa
 
 ### 1. Select a Base Template
 Use the **lookup-creatures** skill to find a monster that provides the correct mathematical "bones" for your need.
-*Example: Use a "Veteran" for a "Pirate Captain" or a "Guard" for a "Palace Sentry".*
+*Example: Use a "Warrior Veteran" for a "Clockwork Knight" or a "Guard" for a "Palace Sentry".*
 
 ### 2. Define the "Skin"
 Identify the thematic changes needed:
@@ -23,6 +23,9 @@ Identify the thematic changes needed:
 
 ### 3. Apply Re-flavoring
 Rewrite the statblock with the new flavor while strictly adhering to the "No Math Changes" rule.
+
+### 4. Save It (Optional)
+To use the creature again, save it as its own file in the campaign's `Monsters/` folder, as described under **Campaign Monsters** in the **lookup-creatures** skill. Lookups will then find it by name, type, and environment.
 
 ## Guidelines for the Assistant
 
@@ -35,11 +38,11 @@ Rewrite the statblock with the new flavor while strictly adhering to the "No Mat
 
 ## Example Transformation
 
-**Base:** Veteran (CR 3)
-**New Flavor:** Pirate Captain
-- **Weapon rename:** Longsword -> Heavy Cutlass.
-- **Weapon rename:** Shortsword -> Boarding Dagger.
-- **Math:** Kept exactly at +5 to hit and 1d8+3 damage.
-- **Description:** Updated to describe the captain's salted beard and scarred face.
+**Base:** Warrior Veteran (CR 3)
+**New Flavor:** Clockwork Knight
+- **Weapon rename:** Greatsword -> Piston Blade.
+- **Weapon rename:** Heavy Crossbow -> Bolt Launcher.
+- **Math:** Kept exactly at +5 and 2d6 + 3 damage for the Piston Blade, and +3 and 2d10 + 1 damage for the Bolt Launcher.
+- **Description:** Updated to describe the knight's brass plates and ticking heart.
 
 

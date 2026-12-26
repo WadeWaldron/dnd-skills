@@ -2,11 +2,11 @@
 
 The skills in this plugin are released under [CC0 1.0](LICENSE), except for the material from the Systems Reference Documents listed below, which is licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/legalcode).
 
-## SRD 5.1
+## SRD 5.2.1
 
-This work includes material from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-- `skills/lookup-creatures/assets/monsters.json` - monster stat blocks, reformatted into this file's structure.
+- `skills/lookup-creatures/assets/monsters.json` - monster stat blocks, reformatted into this file's structure, with a few misprinted numbers corrected. Environments are not from the SRD.
 
 ## SRD 5.2
 

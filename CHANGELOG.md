@@ -2,6 +2,17 @@
 
 All notable changes to the `dnd-skills` plugin. Versions follow [Semantic Versioning](https://semver.org).
 
+## [2.0.0] - 2026-12-26
+
+### Changed
+- `lookup-creatures` uses the 330 monsters from the 2024 rules (SRD 5.2.1) in place of the 2014 ones. Stats are different, and full stat blocks use the 2024 layout, with initiative, a save for every ability, gear, and proficiency bonus.
+- Some monsters have new names. Goblin is now Goblin Warrior, Goblin Minion, and Goblin Boss, and Thug is now Tough. Looking up part of a name suggests the monsters that contain it. Drow, Duergar, Deep Gnome, Lizardfolk, and Orc aren't in the 2024 SRD.
+- `create-encounter` writes and checks stat blocks in the 2024 layout only. Encounters with 2014 stat blocks no longer pass the validator. They still work at the table, or you can replace their stat blocks with the 2024 versions.
+- Similar environments are combined, such as Hill and Hills. Searching for either still works.
+
+### Added
+- Your own monsters: `lookup-creatures` and `create-encounter` also find stat blocks saved in your campaign's `Monsters` folder. A monster with the same name as an SRD monster replaces it. A new script checks that your stat blocks can be found.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

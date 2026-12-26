@@ -21,30 +21,43 @@
 #### [Creature Name]
 [*(Based on the [base creature], reskinned)* — only if applicable]
 
-*[Size] [type], [alignment]*
+*[Size] [Type] ([Subtype]), [Alignment]*
 
-| STR      | DEX      | CON      | INT      | WIS      | CHA      |
-| -------- | -------- | -------- | -------- | -------- | -------- |
-| [x (+x)] | [x (+x)] | [x (+x)] | [x (+x)] | [x (+x)] | [x (+x)] |
-
-- **Armor Class** [x]
-- **Hit Points** [x] ([xdx + x])
+- **AC** [x]
+- **Initiative** [+x] ([10 + x])
+- **HP** [x] ([xdx + x])
 - **Speed** [x] ft.
-- **Challenge** [x] ([x] XP)
 
-**Damage Resistances** [x]
-**Damage Immunities** [x]
-**Condition Immunities** [x]
-**Senses** [x]
-**Languages** [x]
+|       | STR  | DEX  | CON  | INT  | WIS  | CHA  |
+| ----- | ---- | ---- | ---- | ---- | ---- | ---- |
+| Score | [x]  | [x]  | [x]  | [x]  | [x]  | [x]  |
+| Mod   | [+x] | [+x] | [+x] | [+x] | [+x] | [+x] |
+| Save  | [+x] | [+x] | [+x] | [+x] | [+x] | [+x] |
 
-**[Trait Name].** [Effect]
+- **Skills** [Skill +x]
+- **Vulnerabilities** [x]
+- **Resistances** [x]
+- **Immunities** [damage types; conditions]
+- **Gear** [x]
+- **Senses** [x]; Passive Perception [x]
+- **Languages** [x]
+- **CR** [x] (XP [x]; PB +[x])
+
+##### Traits
+
+***[Trait Name].*** [Effect]
 
 ##### Actions
-**[Action Name].** *Melee Weapon Attack:* +[x] to hit, reach [x] ft., one target. *Hit:* [x] ([xdx + x]) [type] damage.
+
+***[Action Name].*** *Melee Attack Roll:* +[x], reach [x] ft. *Hit:* [x] ([xdx + x]) [Type] damage.
+
+##### Bonus Actions
+
+***[Bonus Action Name].*** [Effect]
 
 ##### Reactions
-**[Reaction Name].** [Trigger and effect]
+
+***[Reaction Name].*** *Trigger:* [Trigger] *Response:* [Effect]
 
 #### [Second Creature Name]
 [Repeat as needed for each distinct creature.]
