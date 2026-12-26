@@ -2,6 +2,11 @@
 
 All notable changes to the `dnd-skills` plugin. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.2.0] - 2026-12-19
+
+### Added
+- `create-mini` skill: turns a character into a 3D-printable miniature. It writes a description, draws matching front, back, and side pictures, and generates a model with Meshy on fal.ai, showing the price and getting your okay before each paid step. A script scales the model by the character's height, so a raised weapon or tall hat doesn't shrink the figure. It also checks that it is one solid piece, finds thin spots, and saves a picture of it from six sides. Another script compares two versions side by side. Needs Blender and the fal.ai connector, and checks for both before it starts.
+
 ## [1.1.0] - 2026-09-28
 
 ### Added
