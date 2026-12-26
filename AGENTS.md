@@ -9,6 +9,7 @@ Use detailed knowledge of the D&D 5e rules, including the 2024 rules, when writi
 - `skills/` - One directory per skill. Each directory is self-contained.
 - `.claude-plugin/` - `plugin.json` (plugin manifest and version) and `marketplace.json` (the repo as its own marketplace).
 - `hooks/` - Plugin hooks. `table_format.py` aligns markdown tables after every write or edit.
+- `plans/` - Plans for upcoming work. A plan is deleted once its work is merged.
 - `skills/initialize-campaign/assets/AGENTS.md` - The Dungeon Master instructions copied into each new campaign. Changes to how agents behave inside a campaign go there, not in this file.
 
 ## Writing Skills

@@ -26,6 +26,9 @@ The repository features a comprehensive suite of tools for campaign management a
 ### Player Characters
 - **[create-character-sheet](skills/create-character-sheet/SKILL.md)**: Builds a printable character sheet and spell cards from a single data file.
 
+### Miniatures
+- **[create-mini](skills/create-mini/SKILL.md)**: Turns a character into a 3D-printable miniature, from concept pictures to a scaled, checked STL. Uses fal.ai and Blender.
+
 ### Core Utilities
 - **[roll-dice](skills/roll-dice/SKILL.md)**: A utility for fair and accurate dice rolling using Python.
 - **[difficulty-class](skills/difficulty-class/SKILL.md)**: Guidance for setting appropriate DCs for various tasks.
